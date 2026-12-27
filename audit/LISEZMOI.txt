@@ -1,0 +1,2 @@
+Resultats de Slither : deux fichiers par partie, par exemple A1-avant.txt et A1-apres.txt.
+Les commandes sont dans docs/consignes/.
