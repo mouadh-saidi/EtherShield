@@ -4,30 +4,31 @@ pragma solidity ^0.8.24;
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 
-/// @notice A COMPLETER : un role par responsabilite, et une borne sur les frais.
+/// @notice Version corrigee : chaque fonction critique demande un role.
+/// On utilise OpenZeppelin : on ne reecrit pas un standard (cours, seance 7).
 contract TokenFixed is ERC20, AccessControl {
+    // Un role = un badge. Chaque badge ouvre une seule fonction.
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
     bytes32 public constant FRAIS_ROLE = keccak256("FRAIS_ROLE");
-    uint256 public constant FRAIS_MAX = 1_000; // 10 %
 
-    uint256 public fraisBps = 100;
+    uint256 public constant FRAIS_MAX = 1_000; // 10 %
+    uint256 public fraisBps = 100; // 1 %
 
     event FraisModifies(uint256 ancien, uint256 nouveau);
 
     constructor(address admin) ERC20("Jeton Labo", "LAB") {
-        // TODO 2.2 : donner DEFAULT_ADMIN_ROLE a admin avec _grantRole(role, compte)
+        _grantRole(DEFAULT_ADMIN_ROLE, admin); // l'admin distribue les badges
         _mint(admin, 1_000 ether);
     }
 
-    // TODO 2.3 : reserver cette fonction a FRAIS_ROLE
-    function setFrais(uint256 nouveau) external {
-        // TODO 2.4 : refuser plus de FRAIS_MAX, message "frais trop eleves"
-        // TODO 2.5 : emettre FraisModifies
+    // onlyRole verifie que msg.sender a le badge. Sinon, tout est annule.
+    function setFrais(uint256 nouveau) external onlyRole(FRAIS_ROLE) {
+        require(nouveau <= FRAIS_MAX, "frais trop eleves");
+        emit FraisModifies(fraisBps, nouveau);
         fraisBps = nouveau;
     }
 
-    // TODO 2.6 : reserver cette fonction a MINTER_ROLE
-    function mint(address vers, uint256 montant) external {
+    function mint(address vers, uint256 montant) external onlyRole(MINTER_ROLE) {
         _mint(vers, montant);
     }
 }

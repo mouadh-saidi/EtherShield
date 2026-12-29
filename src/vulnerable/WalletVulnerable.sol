@@ -2,16 +2,16 @@
 pragma solidity ^0.8.24;
 
 /// @notice LABORATOIRE : contrat volontairement vulnerable. Reseau local uniquement.
-/// Faille : l'authentification utilise tx.origin.
+/// Faille : on verifie tx.origin (cours, seance 9, faille 4, SWC-115).
 contract WalletVulnerable {
-    address public immutable owner;
+    address public immutable proprietaire; // immutable : fixe au deploiement
 
     constructor() payable {
-        owner = msg.sender;
+        proprietaire = msg.sender;
     }
 
     function envoyer(address payable vers, uint256 montant) external {
-        require(tx.origin == owner, "pas owner"); // FAILLE
+        require(tx.origin == proprietaire, "pas proprietaire"); // FAILLE
         (bool ok,) = vers.call{value: montant}("");
         require(ok, "echec du transfert");
     }

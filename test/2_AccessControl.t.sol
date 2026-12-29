@@ -11,58 +11,72 @@ contract AccessControlTest is Test {
     address minter = makeAddr("minter");
     address pirate = makeAddr("pirate");
 
-    function test_Avant_PirateModifieLesParametres() public {
-        TokenVulnerable t = new TokenVulnerable();
-        vm.startPrank(pirate);
-        // TODO 2.1 : le pirate met les frais a 10 000, puis se cree 1 000 000 de jetons
-        vm.stopPrank();
-
-        assertEq(t.fraisBps(), 10_000, "frais portes a 100 %");
-        assertEq(t.balanceOf(pirate), 1_000_000 ether, "jetons crees gratuitement");
+    // Le prochain appel doit etre refuse, car "qui" n'a pas le role demande.
+    function attendreRefus(address qui, bytes32 role) internal {
+        vm.expectRevert(abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, qui, role));
     }
 
-    function test_Apres_PirateRefuse() public {
-        TokenFixed t = new TokenFixed(admin);
-        bytes32 roleMint = t.MINTER_ROLE();
-        bytes32 roleFrais = t.FRAIS_ROLE();
+    // AVANT : l'attaque reussit.
+    function test_Avant_PirateModifieLesParametres() public {
+        // 1. Preparer
+        TokenVulnerable t = new TokenVulnerable();
 
+        // 2. Agir : le pirate appelle les deux fonctions
         vm.startPrank(pirate);
-        vm.expectRevert(
-            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, pirate, roleFrais)
-        );
-        t.setFrais(10_000);
-        vm.expectRevert(
-            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, pirate, roleMint)
-        );
-        t.mint(pirate, 1 ether);
+        t.setFrais(10_000); // 100 % de frais
+        t.mint(pirate, 1_000_000 ether); // 1 000 000 de jetons gratuits
         vm.stopPrank();
 
+        // 3. Verifier
+        assertEq(t.fraisBps(), 10_000);
+        assertEq(t.balanceOf(pirate), 1_000_000 ether);
+    }
+
+    // APRES : la meme attaque est refusee.
+    function test_Apres_PirateRefuse() public {
+        // 1. Preparer
+        TokenFixed t = new TokenFixed(admin);
+        bytes32 roleFrais = t.FRAIS_ROLE();
+        bytes32 roleMint = t.MINTER_ROLE();
+
+        // 2. Agir : les deux appels sont refuses
+        vm.startPrank(pirate);
+        attendreRefus(pirate, roleFrais);
+        t.setFrais(10_000);
+        attendreRefus(pirate, roleMint);
+        t.mint(pirate, 1_000_000 ether);
+        vm.stopPrank();
+
+        // 3. Verifier : rien n'a change
         assertEq(t.fraisBps(), 100);
         assertEq(t.balanceOf(pirate), 0);
     }
 
+    // APRES : avec le bon role ca marche, mais chaque role a sa limite.
     function test_Apres_ChaqueRoleASaLimite() public {
+        // 1. Preparer : l'admin distribue les roles
         TokenFixed t = new TokenFixed(admin);
-        bytes32 roleMint = t.MINTER_ROLE();
         bytes32 roleFrais = t.FRAIS_ROLE();
-
+        bytes32 roleMint = t.MINTER_ROLE();
         vm.startPrank(admin);
         t.grantRole(roleMint, minter);
         t.grantRole(roleFrais, admin);
+
+        // 2. L'admin change les frais, mais pas au-dessus de 10 %
         t.setFrais(500);
-        vm.expectRevert(bytes("frais trop eleves"));
+        vm.expectRevert("frais trop eleves");
         t.setFrais(1_001);
         vm.stopPrank();
 
+        // 3. Le minter cree des jetons, mais ne touche pas aux frais
         vm.startPrank(minter);
         t.mint(minter, 5 ether);
-        vm.expectRevert(
-            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, minter, roleFrais)
-        );
+        attendreRefus(minter, roleFrais);
         t.setFrais(1);
         vm.stopPrank();
 
-        assertEq(t.balanceOf(minter), 5 ether);
+        // 4. Verifier
         assertEq(t.fraisBps(), 500);
+        assertEq(t.balanceOf(minter), 5 ether);
     }
 }
