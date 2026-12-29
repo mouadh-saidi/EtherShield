@@ -1,43 +1,55 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @notice A COMPLETER : engagement d'abord (commit), reponse ensuite (reveal).
+/// @notice Version corrigee : on s'engage d'abord (commit), on revele la reponse ensuite (reveal).
 contract EnigmeFixed {
     uint256 public constant DELAI = 1; // blocs entre l'engagement et la revelation
 
     struct Engagement {
-        bytes32 h;
-        uint256 bloc;
+        bytes32 h; // empreinte de (joueur, reponse, sel)
+        uint256 bloc; // bloc de l'engagement
     }
 
-    bytes32 public immutable empreinteReponse;
+    bytes32 public immutable empreinteReponse; // hash de la bonne reponse
     address public gagnant;
     mapping(address => Engagement) public engagements;
+
+    event EngagementPris(address indexed joueur, bytes32 h);
+    event EnigmeResolue(address indexed joueur, uint256 gain);
 
     constructor(bytes32 h) payable {
         empreinteReponse = h;
     }
 
+    /// Empreinte a publier. L'adresse du joueur est dedans : une copie ne marche pas pour un autre.
+    /// A appeler avec "cast call" sur son propre noeud : ce n'est pas une transaction, rien n'est publie.
     function calculer(address joueur, string calldata reponse, bytes32 sel) public pure returns (bytes32) {
-        // TODO 5.2 : l'adresse du joueur doit aussi entrer dans l'empreinte. Pourquoi ?
-        joueur; // a supprimer
-        return keccak256(abi.encode(reponse, sel));
+        return keccak256(abi.encode(joueur, reponse, sel));
     }
 
+    /// Etape 1 : publier l'empreinte. Personne ne peut y lire la reponse, grace au sel.
     function engager(bytes32 h) external {
-        // TODO 5.3 : enregistrer h et le numero du bloc pour msg.sender
+        engagements[msg.sender] = Engagement(h, block.number);
+        emit EngagementPris(msg.sender, h);
     }
 
+    /// Etape 2 : reveler la reponse et le sel, au moins deux blocs plus tard.
     function reveler(string calldata reponse, bytes32 sel) external {
+        // 1. Checks : l'engagement, le delai, puis la reponse
         require(gagnant == address(0), "deja gagne");
-        // TODO 5.4 : lire l'engagement de msg.sender, puis verifier dans cet ordre :
-        //   "aucun engagement"      il existe
-        //   "trop tot"              block.number > bloc de l'engagement + DELAI
-        //   "engagement different"  il est egal a calculer(msg.sender, reponse, sel)
-        sel; // a supprimer
+        Engagement memory e = engagements[msg.sender];
+        require(e.bloc != 0, "aucun engagement");
+        require(block.number > e.bloc + DELAI, "trop tot");
+        require(e.h == calculer(msg.sender, reponse, sel), "engagement different");
         require(keccak256(bytes(reponse)) == empreinteReponse, "mauvaise reponse");
+
+        // 2. Effects : l'enigme est terminee
         gagnant = msg.sender;
-        (bool ok,) = msg.sender.call{value: address(this).balance}("");
+        uint256 gain = address(this).balance;
+        emit EnigmeResolue(msg.sender, gain);
+
+        // 3. Interactions : on paie en dernier
+        (bool ok,) = msg.sender.call{value: gain}("");
         require(ok, "echec du transfert");
     }
 }
