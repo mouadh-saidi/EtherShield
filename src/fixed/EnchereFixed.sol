@@ -1,20 +1,36 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @notice A COMPLETER : chacun vient chercher son remboursement (pull payment).
+/// @notice Version corrigee : on note la dette, et chacun vient chercher son argent (pull payment).
 contract EnchereFixed {
-    address public meilleur;
-    uint256 public offre;
-    mapping(address => uint256) public aRembourser;
+    address public meilleur; // celui qui a fait la meilleure offre
+    uint256 public offre; // montant de cette offre
+    mapping(address => uint256) public aRembourser; // ce que le contrat doit a chaque perdant
+
+    event NouvelleOffre(address indexed qui, uint256 montant);
+    event Remboursement(address indexed qui, uint256 montant);
 
     function encherir() external payable {
         require(msg.value > offre, "offre trop basse");
-        // TODO 6.3 : noter ce qu'on doit a l'ancien meilleur, sans rien lui envoyer
+
+        // On note la dette, sans rien envoyer. += car la meme personne peut etre depassee plusieurs fois.
+        aRembourser[meilleur] += offre;
         meilleur = msg.sender;
         offre = msg.value;
+        emit NouvelleOffre(msg.sender, msg.value);
     }
 
     function retirer() external {
-        // TODO 6.4 : Checks ("rien a retirer"), Effects, Interactions ("echec du transfert")
+        // 1. Checks : on lui doit quelque chose
+        uint256 montant = aRembourser[msg.sender];
+        require(montant > 0, "rien a retirer");
+
+        // 2. Effects : la dette passe a 0 avant l'envoi
+        aRembourser[msg.sender] = 0;
+        emit Remboursement(msg.sender, montant);
+
+        // 3. Interactions : on paie en dernier. Un echec ne gene que celui qui retire.
+        (bool ok,) = msg.sender.call{value: montant}("");
+        require(ok, "echec du transfert");
     }
 }
