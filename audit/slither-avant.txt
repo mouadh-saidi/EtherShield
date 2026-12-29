@@ -1,0 +1,73 @@
+'forge clean' running (wd: C:\Users\medal\EtherShield)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: C:\Users\medal\EtherShield)
+INFO:Detectors:
+Detector: arbitrary-send-eth
+ChequeVulnerable.encaisser(address,uint256,bytes) (src/vulnerable/ChequeVulnerable.sol#17-25) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = vers.call{value: montant}() (src/vulnerable/ChequeVulnerable.sol#23)
+EnigmeVulnerable.repondre(string) (src/vulnerable/EnigmeVulnerable.sol#15-22) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/vulnerable/EnigmeVulnerable.sol#20)
+WalletVulnerable.envoyer(address,uint256) (src/vulnerable/WalletVulnerable.sol#13-17) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = vers.call{value: montant}() (src/vulnerable/WalletVulnerable.sol#15)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: reentrancy-eth
+Reentrancy in CoffreTransfertVulnerable.withdraw() (src/vulnerable/CoffreTransfertVulnerable.sol#22-28):
+	External calls:
+	- (ok,None) = msg.sender.call{value: montant}() (src/vulnerable/CoffreTransfertVulnerable.sol#25)
+	State variables written after the call(s):
+	- balances[msg.sender] = 0 (src/vulnerable/CoffreTransfertVulnerable.sol#27)
+	CoffreTransfertVulnerable.balances (src/vulnerable/CoffreTransfertVulnerable.sol#9) can be used in cross function reentrancies:
+	- CoffreTransfertVulnerable.balances (src/vulnerable/CoffreTransfertVulnerable.sol#9)
+	- CoffreTransfertVulnerable.deposit() (src/vulnerable/CoffreTransfertVulnerable.sol#11-13)
+	- CoffreTransfertVulnerable.transferer(address,uint256) (src/vulnerable/CoffreTransfertVulnerable.sol#16-20)
+Reentrancy in VaultVulnerable.withdraw() (src/vulnerable/VaultVulnerable.sol#17-24):
+	External calls:
+	- (ok,None) = msg.sender.call{value: montant}() (src/vulnerable/VaultVulnerable.sol#20)
+	State variables written after the call(s):
+	- balances[msg.sender] = 0 (src/vulnerable/VaultVulnerable.sol#22)
+	VaultVulnerable.balances (src/vulnerable/VaultVulnerable.sol#7) can be used in cross function reentrancies:
+	- VaultVulnerable.balances (src/vulnerable/VaultVulnerable.sol#7)
+	- VaultVulnerable.deposit() (src/vulnerable/VaultVulnerable.sol#12-15)
+	- VaultVulnerable.withdraw() (src/vulnerable/VaultVulnerable.sol#17-24)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+Detector: tx-origin
+WalletVulnerable.envoyer(address,uint256) (src/vulnerable/WalletVulnerable.sol#13-17) uses tx.origin for authorization: require(bool,string)(tx.origin == proprietaire,pas proprietaire) (src/vulnerable/WalletVulnerable.sol#14)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-usage-of-txorigin
+INFO:Detectors:
+Detector: missing-zero-check
+ChequeVulnerable.constructor(address).p (src/vulnerable/ChequeVulnerable.sol#13) lacks a zero-check on :
+		- proprietaire = p (src/vulnerable/ChequeVulnerable.sol#14)
+ChequeVulnerable.encaisser(address,uint256,bytes).vers (src/vulnerable/ChequeVulnerable.sol#17) lacks a zero-check on :
+		- (ok,None) = vers.call{value: montant}() (src/vulnerable/ChequeVulnerable.sol#23)
+WalletVulnerable.envoyer(address,uint256).vers (src/vulnerable/WalletVulnerable.sol#13) lacks a zero-check on :
+		- (ok,None) = vers.call{value: montant}() (src/vulnerable/WalletVulnerable.sol#15)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in VaultVulnerable.withdraw() (src/vulnerable/VaultVulnerable.sol#17-24):
+	External calls:
+	- (ok,None) = msg.sender.call{value: montant}() (src/vulnerable/VaultVulnerable.sol#20)
+	Event emitted after the call(s):
+	- Retrait(msg.sender,montant) (src/vulnerable/VaultVulnerable.sol#23)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in ChequeVulnerable.encaisser(address,uint256,bytes) (src/vulnerable/ChequeVulnerable.sol#17-25):
+	- (ok,None) = vers.call{value: montant}() (src/vulnerable/ChequeVulnerable.sol#23)
+Low level call in CoffreTransfertVulnerable.withdraw() (src/vulnerable/CoffreTransfertVulnerable.sol#22-28):
+	- (ok,None) = msg.sender.call{value: montant}() (src/vulnerable/CoffreTransfertVulnerable.sol#25)
+Low level call in EnchereVulnerable.encherir() (src/vulnerable/EnchereVulnerable.sol#10-22):
+	- (ok,None) = ancien.call{value: du}() (src/vulnerable/EnchereVulnerable.sol#19)
+Low level call in EnigmeVulnerable.repondre(string) (src/vulnerable/EnigmeVulnerable.sol#15-22):
+	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/vulnerable/EnigmeVulnerable.sol#20)
+Low level call in VaultVulnerable.withdraw() (src/vulnerable/VaultVulnerable.sol#17-24):
+	- (ok,None) = msg.sender.call{value: montant}() (src/vulnerable/VaultVulnerable.sol#20)
+Low level call in WalletVulnerable.envoyer(address,uint256) (src/vulnerable/WalletVulnerable.sol#13-17):
+	- (ok,None) = vers.call{value: montant}() (src/vulnerable/WalletVulnerable.sol#15)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:. analyzed (47 contracts with 102 detectors), 16 result(s) found
