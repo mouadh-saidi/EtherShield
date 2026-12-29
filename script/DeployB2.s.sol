@@ -14,11 +14,11 @@ contract DeployB2 is Script {
     function run() external {
         require(block.chainid == 31337, "reseau local uniquement");
         // Cle fictive, calculee a partir d'un mot. Ne jamais faire cela avec une vraie cle.
-        (address owner, uint256 cle) = makeAddrAndKey("owner");
+        (address proprietaire, uint256 cle) = makeAddrAndKey("proprietaire");
 
         vm.startBroadcast();
-        ChequeVulnerable v = new ChequeVulnerable{value: 10 ether}(owner);
-        ChequeFixed f = new ChequeFixed{value: 10 ether}(owner);
+        ChequeVulnerable v = new ChequeVulnerable{value: 10 ether}(proprietaire);
+        ChequeFixed f = new ChequeFixed{value: 10 ether}(proprietaire);
         vm.stopBroadcast();
 
         uint256 montant = 1 ether;
