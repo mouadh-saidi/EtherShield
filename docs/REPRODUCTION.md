@@ -1,6 +1,6 @@
 # Reproduire les démonstrations
 
-> Testé le 29 décembre 2026 dans un dossier neuf, sous Windows 11, au commit `668caf4` : installation, tests et déploiements.
+> Installation testée le 29 décembre 2026 dans un dossier neuf, sous Windows 11, au commit `668caf4`. Tests, déploiements et démonstrations refaits le 30 décembre 2026 dans un nouveau clone, sous Windows 10, au commit `88d2861` (nouvelle partie A1).
 
 ## Versions utilisées
 | Outil | Version |
@@ -10,7 +10,7 @@
 | OpenZeppelin Contracts | 5.6.1 |
 | forge-std | 1.18.0 |
 | Slither (`slither --version`) | 0.11.6, avec Python 3.12 |
-| Système | Windows 11 |
+| Système | Windows 10 et 11 |
 
 ## Installation
 ```powershell
@@ -30,13 +30,13 @@ forge build
 ## Tests
 | Démonstration | Commande | Résultat attendu |
 |---|---|---|
-| Tout | `forge test` | 34 tests passés, 0 échec, 0 ignoré |
+| Tout | `forge test` | 37 tests passés, 0 échec, 0 ignoré |
 | Réentrance | `forge test --match-contract ReentrancyTest` | 3 tests passés |
 | Contrôle d'accès | `forge test --match-contract "AccessControlTest\|ExtraB1"` | 5 tests passés |
 | `tx.origin` | `forge test --match-contract TxOriginTest` | 3 tests passés |
 | Rejeu de signature | `forge test --match-contract "SignatureReplayTest\|ExtraB2"` | 7 tests passés |
 | Front-running | `forge test --match-contract "FrontRunningTest\|ExtraA2"` | 5 tests passés |
-| Déni de service et variante de réentrance | `forge test --match-contract "DenialOfServiceTest\|ExtraA1"` | 8 tests passés |
+| Déni de service et variante de réentrance | `forge test --match-contract "DenialOfServiceTest\|ExtraA1"` | 11 tests passés |
 | Fuzzing et invariant | `forge test --match-contract "FuzzTest\|VaultInvariantTest"` | 3 tests passés |
 
 > Si tu lis ce fichier en texte brut, écris `|` à la place de `\|`.

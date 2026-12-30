@@ -12,11 +12,11 @@ Laboratoire local de sécurité Ethereum. **Contrats volontairement vulnérables
 | [B2](docs/consignes/B2.md) | 4 | Rejeu de signature ✅ | `ChequeVulnerable` | dans le test | `ChequeFixed` | `4_SignatureReplay` |
 | [A2](docs/consignes/A2.md) | 5 | Front-running ✅ | `EnigmeVulnerable` | dans le test | `EnigmeFixed` | `5_FrontRunning` |
 | [A1](docs/consignes/A1.md) | 6 | Déni de service ✅ | `EnchereVulnerable` | `BloqueurEnchere` | `EnchereFixed` | `6_DenialOfService` |
-| [A1](docs/consignes/A1.md) | + | Variante de réentrance ✅ | `CoffreTransfertVulnerable` | `AttaqueTransfert` | `CoffreTransfertFixed` | `A1_Extra` |
+| [A1](docs/consignes/A1.md) | + | Variante de réentrance ✅ | `CoffreTransfertVulnerable` | `AttaqueCoffreTransfert` | `CoffreTransfertFixed` | `A1_Extra` |
 | Base | 7 | Fuzzing et invariant ✅ | | | | `7_FuzzInvariant` |
 
 Chaque partie a aussi un script `script/Deploy…` et un fichier de tests supplémentaires `test/…_Extra`.
 
-**État du projet** : les quatre parties sont fusionnées. 34 tests réussis sur 34, aucun ignoré, aucun `TODO` dans `src/` et `test/`. (Au départ, la base avait 30 tests, dont 7 réussis.)
+**État du projet** : les quatre parties sont fusionnées. 37 tests réussis sur 37, aucun ignoré, aucun `TODO` dans `src/` et `test/`. (Au départ, la base avait 30 tests, dont 7 réussis.)
 
 **Documents** : [plan de l'équipe (PDF)](docs/PLAN_EQUIPE.pdf) · [guide pas à pas](docs/GUIDE.md) · [reproduction](docs/REPRODUCTION.md) · [rapport d'audit](docs/RAPPORT_AUDIT.md)

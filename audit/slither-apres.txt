@@ -1,6 +1,6 @@
-'forge clean' running (wd: C:\Users\medal\EtherShield)
+'forge clean' running
 'forge config --json' running
-'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: C:\Users\medal\EtherShield)
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running
 INFO:Detectors:
 Detector: arbitrary-send-eth
 ChequeFixed.encaisser(address,uint256,uint256,bytes) (src/fixed/ChequeFixed.sol#27-41) sends eth to arbitrary user
@@ -31,10 +31,10 @@ INFO:Detectors:
 Detector: low-level-calls
 Low level call in ChequeFixed.encaisser(address,uint256,uint256,bytes) (src/fixed/ChequeFixed.sol#27-41):
 	- (ok,None) = vers.call{value: montant}() (src/fixed/ChequeFixed.sol#39)
-Low level call in CoffreTransfertFixed.withdraw() (src/fixed/CoffreTransfertFixed.sol#26-33):
-	- (ok,None) = msg.sender.call{value: montant}() (src/fixed/CoffreTransfertFixed.sol#31)
-Low level call in EnchereFixed.retirer() (src/fixed/EnchereFixed.sol#23-35):
-	- (ok,None) = msg.sender.call{value: montant}() (src/fixed/EnchereFixed.sol#33)
+Low level call in CoffreTransfertFixed.withdraw() (src/fixed/CoffreTransfertFixed.sol#28-35):
+	- (ok,None) = msg.sender.call{value: montant}() (src/fixed/CoffreTransfertFixed.sol#33)
+Low level call in EnchereFixed.retirer() (src/fixed/EnchereFixed.sol#23-30):
+	- (ok,None) = msg.sender.call{value: du}() (src/fixed/EnchereFixed.sol#28)
 Low level call in EnigmeFixed.reveler(string,bytes32) (src/fixed/EnigmeFixed.sol#37-54):
 	- (ok,None) = msg.sender.call{value: gain}() (src/fixed/EnigmeFixed.sol#52)
 Low level call in VaultFixed.withdraw() (src/fixed/VaultFixed.sol#18-25):
@@ -42,4 +42,4 @@ Low level call in VaultFixed.withdraw() (src/fixed/VaultFixed.sol#18-25):
 Low level call in WalletFixed.envoyer(address,uint256) (src/fixed/WalletFixed.sol#12-16):
 	- (ok,None) = vers.call{value: montant}() (src/fixed/WalletFixed.sol#14)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
-INFO:Slither:. analyzed (47 contracts with 102 detectors), 12 result(s) found
+INFO:Slither:. analyzed (46 contracts with 102 detectors), 12 result(s) found

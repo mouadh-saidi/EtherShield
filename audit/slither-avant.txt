@@ -1,6 +1,6 @@
-'forge clean' running (wd: C:\Users\medal\EtherShield)
+'forge clean' running
 'forge config --json' running
-'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: C:\Users\medal\EtherShield)
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running
 INFO:Detectors:
 Detector: arbitrary-send-eth
 ChequeVulnerable.encaisser(address,uint256,bytes) (src/vulnerable/ChequeVulnerable.sol#17-25) sends eth to arbitrary user
@@ -15,15 +15,15 @@ WalletVulnerable.envoyer(address,uint256) (src/vulnerable/WalletVulnerable.sol#1
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
 INFO:Detectors:
 Detector: reentrancy-eth
-Reentrancy in CoffreTransfertVulnerable.withdraw() (src/vulnerable/CoffreTransfertVulnerable.sol#22-28):
+Reentrancy in CoffreTransfertVulnerable.withdraw() (src/vulnerable/CoffreTransfertVulnerable.sol#30-37):
 	External calls:
-	- (ok,None) = msg.sender.call{value: montant}() (src/vulnerable/CoffreTransfertVulnerable.sol#25)
+	- (ok,None) = msg.sender.call{value: montant}() (src/vulnerable/CoffreTransfertVulnerable.sol#33)
 	State variables written after the call(s):
-	- balances[msg.sender] = 0 (src/vulnerable/CoffreTransfertVulnerable.sol#27)
-	CoffreTransfertVulnerable.balances (src/vulnerable/CoffreTransfertVulnerable.sol#9) can be used in cross function reentrancies:
-	- CoffreTransfertVulnerable.balances (src/vulnerable/CoffreTransfertVulnerable.sol#9)
-	- CoffreTransfertVulnerable.deposit() (src/vulnerable/CoffreTransfertVulnerable.sol#11-13)
-	- CoffreTransfertVulnerable.transferer(address,uint256) (src/vulnerable/CoffreTransfertVulnerable.sol#16-20)
+	- balances[msg.sender] = 0 (src/vulnerable/CoffreTransfertVulnerable.sol#35)
+	CoffreTransfertVulnerable.balances (src/vulnerable/CoffreTransfertVulnerable.sol#11) can be used in cross function reentrancies:
+	- CoffreTransfertVulnerable.balances (src/vulnerable/CoffreTransfertVulnerable.sol#11)
+	- CoffreTransfertVulnerable.deposit() (src/vulnerable/CoffreTransfertVulnerable.sol#17-20)
+	- CoffreTransfertVulnerable.transferer(address,uint256) (src/vulnerable/CoffreTransfertVulnerable.sol#23-28)
 Reentrancy in VaultVulnerable.withdraw() (src/vulnerable/VaultVulnerable.sol#17-24):
 	External calls:
 	- (ok,None) = msg.sender.call{value: montant}() (src/vulnerable/VaultVulnerable.sol#20)
@@ -59,10 +59,10 @@ INFO:Detectors:
 Detector: low-level-calls
 Low level call in ChequeVulnerable.encaisser(address,uint256,bytes) (src/vulnerable/ChequeVulnerable.sol#17-25):
 	- (ok,None) = vers.call{value: montant}() (src/vulnerable/ChequeVulnerable.sol#23)
-Low level call in CoffreTransfertVulnerable.withdraw() (src/vulnerable/CoffreTransfertVulnerable.sol#22-28):
-	- (ok,None) = msg.sender.call{value: montant}() (src/vulnerable/CoffreTransfertVulnerable.sol#25)
-Low level call in EnchereVulnerable.encherir() (src/vulnerable/EnchereVulnerable.sol#10-22):
-	- (ok,None) = ancien.call{value: du}() (src/vulnerable/EnchereVulnerable.sol#19)
+Low level call in CoffreTransfertVulnerable.withdraw() (src/vulnerable/CoffreTransfertVulnerable.sol#30-37):
+	- (ok,None) = msg.sender.call{value: montant}() (src/vulnerable/CoffreTransfertVulnerable.sol#33)
+Low level call in EnchereVulnerable.encherir() (src/vulnerable/EnchereVulnerable.sol#12-23):
+	- (ok,None) = ancien.call{value: du}() (src/vulnerable/EnchereVulnerable.sol#20)
 Low level call in EnigmeVulnerable.repondre(string) (src/vulnerable/EnigmeVulnerable.sol#15-22):
 	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/vulnerable/EnigmeVulnerable.sol#20)
 Low level call in VaultVulnerable.withdraw() (src/vulnerable/VaultVulnerable.sol#17-24):
@@ -70,4 +70,4 @@ Low level call in VaultVulnerable.withdraw() (src/vulnerable/VaultVulnerable.sol
 Low level call in WalletVulnerable.envoyer(address,uint256) (src/vulnerable/WalletVulnerable.sol#13-17):
 	- (ok,None) = vers.call{value: montant}() (src/vulnerable/WalletVulnerable.sol#15)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
-INFO:Slither:. analyzed (47 contracts with 102 detectors), 16 result(s) found
+INFO:Slither:. analyzed (46 contracts with 102 detectors), 16 result(s) found

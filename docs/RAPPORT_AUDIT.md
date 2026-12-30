@@ -1,12 +1,12 @@
 # Rapport d'audit — EtherShield
 
-**Équipe** : Mouadh Saidi, Anwer Ben Saad, Emna Aissa, Mohamed Alioui · **Date** : 29 décembre 2026 · **Version auditée** (commit) : `668caf4`
+**Équipe** : Mouadh Saidi, Anwer Ben Saad, Emna Aissa, Mohamed Alioui · **Date** : 30 décembre 2026 · **Version auditée** (commit) : `88d2861`
 
 ## 1. Résumé
 Sept failles ont été étudiées dans des contrats volontairement vulnérables : les six du sujet, et une variante de la réentrance. Toutes sont de sévérité haute, et toutes sont corrigées dans `src/fixed/`.
 
 - **Les plus graves** : la réentrance (H-01 et H-07), le contrôle d'accès (H-02) et le rejeu de signature (H-04). N'importe qui, ou presque, peut les exploiter seul, sans attendre une erreur de la victime.
-- **Preuves** : chaque attaque réussit sur la version vulnérable et échoue sur la version corrigée. Les 34 tests passent, sans échec ni test ignoré.
+- **Preuves** : chaque attaque réussit sur la version vulnérable et échoue sur la version corrigée. Les 37 tests passent, sans échec ni test ignoré.
 - **Outil** : Slither a reconnu 3 failles sur 7. Les quatre autres ont été trouvées en lisant le code.
 
 **Conclusion** : les corrections bloquent les attaques testées. Un outil automatique ne suffit pas : la lecture du code et les tests restent nécessaires. Ces contrats sont un exercice et ne doivent pas être déployés sur un réseau public.
@@ -127,41 +127,42 @@ Les fiches viennent de `docs/parties/`. Les résultats Slither et les tests de c
 **À quoi sert le sel ?** Sans lui, le pirate connaît l'adresse d'Alice et peut essayer des mots jusqu'à retrouver son empreinte. Avec un sel au hasard de 32 octets, c'est impossible en pratique.
 
 ### H-06 — Déni de service dans `EnchereVulnerable` *(fiche A1)*
-- **Sévérité** : haute. Impact fort (plus personne ne peut enchérir) et probabilité forte (un petit contrat et une seule offre suffisent).
-- **Description** : `encherir()` rembourse l'ancien gagnant pendant la nouvelle offre. Si l'ancien gagnant refuse les ETH, la nouvelle offre est annulée.
-- **Impact** : le bloqueur propose 1 ETH et reste gagnant pour toujours. Alice est refusée, même avec 50 ETH.
-- **Cause racine** : une action de tout le monde (enchérir) dépend du succès d'un envoi vers une adresse choisie par l'attaquant.
-- **Preuve** : `test_Avant_LEnchereEstBloquee`. Même résultat sur Anvil : l'offre d'Alice est refusée avec « remboursement impossible » et `meilleur()` renvoie toujours le bloqueur.
-- **Correctif** : *pull payment*. `encherir()` note la dette dans `aRembourser`, sans rien envoyer. Chacun appelle ensuite `retirer()`, qui remet la dette à 0 avant l'envoi (Checks, Effects, Interactions).
-- **Validation** : `test_Apres_LEnchereContinue`, `test_Apres_LePerdantEstRembourse`, `test_Apres_DeuxDettesSAdditionnent` et l'invariant passent. Sur Anvil, l'offre d'Alice est acceptée malgré le bloqueur.
+- **Sévérité** : haute. L'attaque est facile, coûte une seule offre et bloque la fonction principale du contrat pour toujours.
+- **Description** : pour accepter une nouvelle offre, `encherir()` rembourse d'abord l'ancien gagnant, puis exige que cet envoi réussisse. Si l'ancien gagnant est un contrat qui refuse les ETH, chaque nouvelle offre est annulée.
+- **Impact** : plus personne ne peut enchérir. Le bloqueur reste gagnant avec 1 ETH, même face à une offre de 50 ETH. Il ne vole pas d'ETH, mais il fausse complètement l'enchère.
+- **Cause racine** : une action utile à tous dépend du succès d'un appel vers une adresse choisie par un participant (`require(ok, "remboursement impossible")`).
+- **Preuve** : `test_Avant_LEnchereEstBloquee` dans `test/6_DenialOfService.t.sol`, avec le contrat `src/attacks/BloqueurEnchere.sol`. Même résultat sur Anvil : l'offre d'Alice est refusée et `meilleur()` renvoie toujours le bloqueur.
+- **Correctif** : *pull payment*. `encherir()` note la dette dans `aRembourser` et n'envoie rien. Chacun appelle ensuite `retirer()`, écrite dans l'ordre Checks, Effects, Interactions.
+- **Validation** : `test_Apres_LEnchereContinue`, `test_Apres_LePerdantEstRembourse`, `test_Apres_LesDettesSAdditionnent`, `test_Apres_RetirerResisteALaReentrance`, `testFuzz_SeuleUneOffrePlusHautePasse` et `invariant_LEnchereDoitTout` passent. Sur Anvil, l'offre d'Alice est acceptée malgré le bloqueur.
 - **Limites résiduelles** :
-  - Les ETH du bloqueur restent dans le contrat, car il ne peut pas appeler `retirer()`. Il ne gêne plus que lui-même.
-  - Un perdant doit faire une transaction de plus, et payer ses frais, pour récupérer son argent.
-  - L'enchère n'a pas de date de fin : ce laboratoire montre seulement le blocage.
+  - un contrat qui refuse les ETH ne peut pas récupérer son remboursement : ses ETH restent dans l'enchère, mais il ne bloque plus que lui-même ;
+  - l'enchère n'a ni date de fin ni vendeur : l'offre gagnante reste dans le contrat. C'est une simplification du laboratoire ;
+  - une offre peut dépasser la précédente de 1 wei seulement. Un vrai contrat imposerait une augmentation minimale.
 
 **Pourquoi ne pas simplement enlever le `require(ok)` ?** L'enchère serait débloquée, mais un perdant honnête dont le remboursement échoue perdrait son argent : rien ne noterait qu'on le lui doit.
 
 **Pourquoi `+=` et pas `=` ?** Alice peut être dépassée deux fois. Avec `=`, la deuxième dette effacerait la première.
 
 ### H-07 — Variante de réentrance dans `CoffreTransfertVulnerable` *(fiche A1)*
-- **Sévérité** : haute. Impact fort (tout l'argent du coffre) et probabilité forte (n'importe qui peut le faire, avec une seule transaction).
-- **Description** : `withdraw()` a un verrou `nonReentrant`, mais envoie les ETH avant de remettre le solde à 0. `transferer()` utilise le même solde et n'a pas de verrou.
-- **Impact** : avec une mise de 1 ETH, l'attaquant repart avec 11 ETH. Le coffre passe de 10 à 0. Alice a encore un solde de 10 ETH, mais il n'y a plus d'argent.
-- **Cause racine** : l'état est modifié après l'appel externe, et le verrou ne protège qu'une seule des deux fonctions qui partagent `balances`.
-- **Preuve** : `test_Avant_VarianteReentrance`. Slither signale `reentrancy-eth` et cite `transferer()`. Même résultat sur Anvil. À chaque tour :
+- **Sévérité** : haute. N'importe quel client peut voler les dépôts des autres.
+- **Description** : le coffre permet de déposer, de retirer et de transférer son solde à un autre client. Pendant `withdraw()`, l'attaquant reçoit ses ETH alors que son solde n'est pas encore à 0. Il appelle alors `transferer()` et donne ce même solde à un complice, qui le retire ensuite. L'argent est donc sorti deux fois.
+- **Impact** : le vol est égal à la mise. Avec 1 ETH misé, 1 ETH est volé. Avec 10 ETH misés dans un coffre qui en contient 10, le coffre est vidé.
+- **Cause racine** : `withdraw()` envoie les ETH avant de mettre le solde à 0, et le verrou `nonReentrant` ne protège que cette fonction. `transferer()` utilise les mêmes soldes sans verrou.
+- **Preuve** : `test_Avant_VarianteReentrance` et `test_Avant_VarianteVideLeCoffre`. `test_Avant_LeVerrouArreteLAttaqueSimple` montre que le verrou arrête pourtant la réentrance simple. Tests dans `test/A1_Extra.t.sol`, avec le contrat `src/attacks/AttaqueCoffreTransfert.sol`.
+- **Déroulement**, avec 10 ETH déposés par Alice et 1 ETH misé :
 
-  | Étape | Solde de l'attaquant | Solde du complice | Coffre |
+  | Étape | Solde de l'attaquant | Solde du complice | ETH dans le coffre |
   |---|---|---|---|
   | L'attaquant dépose 1 ETH | 1 | 0 | 11 |
   | `withdraw()` lui envoie 1 ETH | toujours 1 | 0 | 10 |
-  | Dans `receive()` : `transferer(complice, 1)` | 0 | 1 | 10 |
+  | Dans `receive()` : `transferer(complice, 1 ETH)` | 0 | 1 | 10 |
   | Le complice appelle `withdraw()` | 0 | 0 | 9 |
 
-- **Correctif** : dans `CoffreTransfertFixed`, le solde passe à 0 avant l'envoi, et `transferer()` a aussi le verrou `nonReentrant`.
-- **Validation** : `test_Apres_VarianteReentrance` et `test_Apres_VarianteUsageNormal` passent. Sur Anvil, l'attaque est refusée avec « echec du transfert » et le coffre garde 10 ETH.
+- **Correctif** : le solde passe à 0 avant l'envoi, et le même verrou couvre `deposit()`, `transferer()` et `withdraw()`.
+- **Validation** : `test_Apres_VarianteReentrance` et `test_Apres_CoffreUsageNormal` passent. Chaque protection suffit seule contre cette attaque : le test « Après » devient rouge seulement si on retire les deux.
 - **Limites résiduelles** :
-  - Le verrou protège ce contrat seulement. Un autre contrat qui lirait `balances` n'est pas couvert.
-  - Un contrat qui refuse les ETH ne peut pas retirer son dépôt.
+  - le verrou ne protège que ce contrat. Si les soldes étaient partagés entre plusieurs contrats, il faudrait une protection commune ;
+  - un contrat qui refuse les ETH ne peut pas retirer son solde, mais il peut encore le transférer à une autre adresse.
 
 **Différence avec H-01** : dans H-01, l'attaquant rappelle `withdraw()`. Ici, ce rappel serait bloqué par le verrou. Il passe donc par une autre fonction.
 

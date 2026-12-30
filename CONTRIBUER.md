@@ -2,12 +2,12 @@
 
 | Partie | Sujet | Membre | Branche | À faire | Rapport |
 |---|---|---|---|---|---|
-| **A1** | Déni de service et variante de réentrance | Mohamed Alioui | `partie-a1` | [consigne](docs/consignes/A1.md) | [fiche](docs/parties/A1.md) |
+| **A1** | Déni de service et variante de réentrance | Mouadh Saidi | `partie-a1-v2` | [consigne](docs/consignes/A1.md) | [fiche](docs/parties/A1.md) |
 | **A2** | Front-running | Mohamed Alioui | `partie-a2` | [consigne](docs/consignes/A2.md) | [fiche](docs/parties/A2.md) |
 | **B1** | Contrôle d'accès et `tx.origin` | Anwer Ben Saad | `partie-b1` | [consigne](docs/consignes/B1.md) | [fiche](docs/parties/B1.md) |
 | **B2** | Rejeu de signature | Emna Aissa | `partie-b2` | [consigne](docs/consignes/B2.md) | [fiche](docs/parties/B2.md) |
 
-La base commune a été préparée par Mouadh Saidi.
+La base commune a été préparée par Mouadh Saidi. Une première version de la partie A1, par Mohamed Alioui, reste dans la branche `partie-a1`.
 
 La liste exacte des fichiers de chaque membre est au début de sa consigne.
 
