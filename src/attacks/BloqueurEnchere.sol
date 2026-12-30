@@ -5,11 +5,12 @@ interface IEnchere {
     function encherir() external payable;
 }
 
-/// @notice A COMPLETER : encherit, puis refuse tout remboursement.
+/// @notice Encherit, puis refuse tout remboursement.
 contract BloqueurEnchere {
     function encherir(address enchere) external payable {
-        // TODO 6.1 : encherir avec msg.value
+        IEnchere(enchere).encherir{value: msg.value}();
     }
 
-    // TODO 6.2 : pourquoi ne faut-il PAS ecrire de fonction receive() ici ?
+    // Il n'y a volontairement ni receive() ni fallback() payable : tout envoi simple d'ETH
+    // vers ce contrat echoue. C'est ce refus qui bloque EnchereVulnerable.
 }
