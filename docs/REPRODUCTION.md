@@ -1,20 +1,20 @@
 # Reproduire les démonstrations
 
-> À compléter par l'équipe. Teste ce document dans un dossier neuf avant de rendre.
+> Testé le 29 décembre 2026 dans un dossier neuf, sous Windows 11, au commit `668caf4` : installation, tests et déploiements.
 
 ## Versions utilisées
 | Outil | Version |
 |---|---|
-| Foundry (`forge --version`) | |
+| Foundry (`forge --version`) | 1.11.0 |
 | Solidity | 0.8.28 (fixée dans `foundry.toml`) |
 | OpenZeppelin Contracts | 5.6.1 |
 | forge-std | 1.18.0 |
-| Slither (`slither --version`) | |
-| Système | |
+| Slither (`slither --version`) | 0.11.6, avec Python 3.12 |
+| Système | Windows 11 |
 
 ## Installation
 ```powershell
-git clone <adresse du dépôt>
+git clone https://github.com/mouadh-saidi/EtherShield.git
 ```
 Puis, dans le dossier du projet :
 ```powershell
@@ -30,14 +30,14 @@ forge build
 ## Tests
 | Démonstration | Commande | Résultat attendu |
 |---|---|---|
-| Tout | `forge test` | |
+| Tout | `forge test` | 34 tests passés, 0 échec, 0 ignoré |
 | Réentrance | `forge test --match-contract ReentrancyTest` | 3 tests passés |
-| Contrôle d'accès | `forge test --match-contract "AccessControlTest\|ExtraB1"` | |
-| `tx.origin` | `forge test --match-contract TxOriginTest` | |
-| Rejeu de signature | `forge test --match-contract "SignatureReplayTest\|ExtraB2"` | |
-| Front-running | `forge test --match-contract "FrontRunningTest\|ExtraA2"` | |
-| Déni de service | `forge test --match-contract "DenialOfServiceTest\|ExtraA1"` | |
-| Fuzzing et invariant | `forge test --match-contract "FuzzTest\|VaultInvariantTest"` | |
+| Contrôle d'accès | `forge test --match-contract "AccessControlTest\|ExtraB1"` | 5 tests passés |
+| `tx.origin` | `forge test --match-contract TxOriginTest` | 3 tests passés |
+| Rejeu de signature | `forge test --match-contract "SignatureReplayTest\|ExtraB2"` | 7 tests passés |
+| Front-running | `forge test --match-contract "FrontRunningTest\|ExtraA2"` | 5 tests passés |
+| Déni de service et variante de réentrance | `forge test --match-contract "DenialOfServiceTest\|ExtraA1"` | 8 tests passés |
+| Fuzzing et invariant | `forge test --match-contract "FuzzTest\|VaultInvariantTest"` | 3 tests passés |
 
 > Si tu lis ce fichier en texte brut, écris `|` à la place de `\|`.
 
@@ -47,3 +47,5 @@ forge build
 
 ## Audit
 Résultats dans `audit/`, deux fichiers par partie (avant et après). Les commandes sont dans l'étape 4 de chaque [consigne](consignes/).
+
+L'analyse complète est dans `audit/slither-avant.txt` (16 résultats) et `audit/slither-apres.txt` (12 résultats). Les deux commandes sont dans la partie 6 du [guide](GUIDE.md).
